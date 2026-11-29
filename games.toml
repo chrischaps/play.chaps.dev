@@ -1,0 +1,223 @@
+# What play.chaps.dev serves: the Flint engine it is built with, and every
+# game and demo, each at a pinned commit (moved here from Flint's
+# tools/play-site, Flint#1813; it began as Flint#103).
+#
+# The deploy (.github/workflows/deploy.yml, through build.py) checks out
+# Flint at [flint] ref, builds the web player with trunk and the flint CLI,
+# then fetches each game at its own pin and runs `flint export web` on it
+# into public/play/: the player, games/<id>/ and games.json. The front page
+# (src/pages/index.astro) reads this file and that games.json to draw the
+# cards. `play/?game=<id>` plays one; the old `/?game=<id>` is sent there.
+#
+# Commits, not branches: the site changes only when this file does, and
+# neither Flint's push nor a game's can break play.chaps.dev between
+# deploys. Moving [flint] ref forward is how the site takes a new engine:
+# Flint's own "Web trial" workflow builds the player at every engine commit,
+# and `gh workflow run deploy.yml -f flint_ref=main` here tries one against
+# every game here without deploying.
+#
+# [flint]
+#   ref     the Flint commit the player and the packer are built from
+#
+# [[game]]: what the player shows (export's --meta keys, games.json)
+#   id      the bundle name and the ?game= value: lowercase, digits, - and _
+#   title   shown on the card and over the fallback film
+#   line    one sentence under the title
+#   controls  the gate's small line on how it's played (default: sound on ·
+#           mouse to look · Esc frees the pointer)
+#   touch   that line on a phone or tablet, also on the card there
+#           (default: sound on · the controls come up at a touch · a paired
+#           pad plays it all; Flint#134)
+#   orientation  "landscape" for a game played sideways on a phone or
+#           tablet (FlintKart#27): Begin's full screen locks it there where
+#           the browser can (Chrome on Android), and elsewhere, held upright,
+#           a turn-your-phone prompt holds the game until it's turned. Unset
+#           (the default), the game turns freely with the phone (Float#1)
+#   page    the game's page (on chaps.dev, or its repo)
+#   video   a film of the game: the front page's preview and, for browsers
+#           without WebGPU, what plays instead. Any https URL, or a path in
+#           the game's repo, copied beside its bundle
+#   poster  that film's first frame, also the card's picture (URL or path)
+#   film    a line under the film, saying what it shows
+#
+# [[game]]: where it comes from
+#   repo, ref  the game's GitHub repo and a full commit SHA in it
+#   path    instead of repo and ref: a folder of the Flint checkout at
+#           [flint] ref, for the engine's own small games (Sun Prints)
+#   scene   one .scene.toml of the repo (or of `path`), from its root:
+#           export packs that scene and what it reaches, not the whole repo
+#           (Flint#1803). For a repo of many demos, a card each (flint-demos)
+#
+# [[game]]: the front page only
+#   kind    "game" (the default) or "demo": which shelf its card is on
+#   featured  true for the one game the page opens with, its film playing
+
+[flint]
+# Flint#1813's branch: `flint export web --home`, which sends the player's
+# bare address to this front page. Move it to that PR's merge commit once
+# it lands.
+ref = "57329e01700d8d1f9b6492ac6d71113cc4c6aa19"
+
+[[game]]
+id = "float"
+title = "SET + DRIFT"
+line = "Sit at the edge of a raft at sea, from sunrise to stars. There is nothing to win."
+repo = "chrischaps/Float"
+# engine-sync-2026-11-21, four commits on master: bundle.toml (#102), the
+# early ambience bundle (#124), the touch layout (#134), the iPad
+# pointer-lock fix (#153, Float#4), the raft polish (Float#7) and the body
+# playtest pass (Float#8), now with the engine subtree at Flint main
+# 3772abca. Its F3 panels are schema lines (#744); the reality tears and the
+# underwater dunk are display styles (#746, ported off the render-mode shims
+# with #1035's patch, so #1036 can drop them); no deprecated script names
+# (set_post, self_entity, draw_sprite); and lightning puts the exposure back
+ref = "e9d4efc7e3a5da333b7cbd9c4493bae95608b618"
+page = "https://chaps.dev/projects/float/"
+video = "https://chaps.dev/projects/float/a-day-at-sea.mp4"
+poster = "https://chaps.dev/projects/float/poster-day.jpg"
+film = "Meanwhile, one whole day at sea, filmed in the game."
+touch = "sound on · drag anywhere to look · ◀ ▶ to scoot along the edge"
+featured = true
+
+[[game]]
+id = "kart"
+title = "Flint Kart"
+line = "Six karts, three laps, one drift-boost at a time. Keys, a pad or a phone."
+controls = "sound on · WASD or a pad · Shift or LB to drift · E or X for items"
+touch = "held sideways, sound on · left thumb steers, up for gas, down to brake · hold DRIFT, tap ITEM"
+orientation = "landscape"
+repo = "chrischaps/FlintKart"
+# master: engine-catchup (bundle.toml and the film under web/, #104; the
+# touch stick, DRIFT and ITEM, #134), the glow-up (FlintKart#14-#25), the
+# HUD, title and sky polish (FlintKart#28-#52), and runtime graphics: tiers
+# Low / Medium / High with Auto picking one from the device and frame time,
+# and distance LODs for set dressing (FlintKart#54-#63). The poster and film
+# are the Lighthouse Bay retake (#158, FlintKart#67). Its engine subtree is
+# Flint main's tree at 78bccb0 (FlintKart#68), the scenes without the
+# audio_listener #799 removed.
+ref = "e927c0406e04376fcf8b08b23180c66fd642052a"
+page = "https://chaps.dev/projects/flint-kart/"
+# Paths, not URLs: build.py copies them from the repo beside the bundle.
+video = "web/kart-race.mp4"
+poster = "web/kart-poster.jpg"
+film = "Meanwhile, the first lap of a race on Lighthouse Bay, filmed in the game."
+
+[[game]]
+id = "afterglow"
+title = "AFTERGLOW"
+line = "Outrun the dark: a neon road, a clock, and fifteen events to win."
+controls = "sound on · WASD or arrows, or a pad · Space handbrake · Shift boost · Enter to choose"
+touch = "held sideways, sound on · left thumb steers, the gas is automatic · right thumb: BRAKE, DRIFT, BOOST · menus are tapped"
+orientation = "landscape"
+repo = "chrischaps/Kandinski"
+# main: the second pass (the two-axle car model, the Grand Tour's fifteen
+# events, the hero car), with bundle.toml and the poster under web/. Its
+# engine subtree is Flint main as of 9886650. No film yet, so a browser
+# without WebGPU sees the poster alone.
+# Now with touch controls: a stick, BRAKE, DRIFT and BOOST, and menus by tap.
+# Then a Settings menu (from the title and the pause menu), the
+# pulse (natively; it stays off on the web), and the engine subtree at Flint
+# main 5224a794 plus #899, with the HUD on the ADR 0116 script names.
+ref = "af91369d89308a3cdb26510f8df17a3491678872"
+# A path, not a URL: build.py copies it from the repo beside the bundle.
+poster = "web/afterglow-poster.jpg"
+
+[[game]]
+id = "sunprint"
+title = "Sun Prints"
+line = "A garden printed in sunlight, the way Anna Atkins printed her ferns."
+controls = "silent · WASD to walk, mouse to look · E turns the negative over · Esc frees the pointer"
+touch = "silent · the left thumb walks, the rest of the screen looks · TURN turns the negative over"
+# The site's user-style game (#430): its look is a cyanotype the game writes
+# itself, a .shader.toml and two WGSL functions in styles/, which the
+# browser compiles at load. It lives in the Flint repo, so it plays at
+# [flint] ref with no pin of its own, and Flint's web trial exports it at
+# every engine commit. No film: a browser without WebGPU
+# sees the poster, a `flint render` of the opening view.
+path = "tools/play-site/sunprint"
+poster = "web/poster.jpg"
+
+# flint-demos (#1803): one repo of many demos, a card each, every one a
+# `scene` of the repo packed with what it reaches. The pin is flint-demos
+# PR #3's head: the engine subtree at Flint main 8c0cf8cd, a poster in each
+# demo's web/, and Relief's strata named by whole path so its bundle has
+# them all. Relief's terrain textures need Flint#1802, in the packer.
+# None of them has sound, and none has a touch layout yet.
+
+[[game]]
+id = "plaintext"
+title = "Plaintext"
+line = "A roof garden at night turns into the text it is written in, and morning comes back when one number is retyped."
+controls = "silent · a 52 s film that plays itself"
+touch = "silent · a 52 s film that plays itself"
+repo = "chrischaps/flint-demos"
+ref = "1e7a17614ee7ceadf6b19ddfc2e9b720ccbe0688"
+scene = "demos/plaintext/plaintext.scene.toml"
+kind = "demo"
+page = "https://github.com/chrischaps/flint-demos/tree/main/demos/plaintext"
+poster = "demos/plaintext/web/poster.jpg"
+
+[[game]]
+id = "kindling"
+title = "Kindling"
+line = "A stone circle among living trees, drawn as a plan, a sketch and a wash, then lit."
+controls = "silent · a 52 s film that plays itself"
+touch = "silent · a 52 s film that plays itself"
+repo = "chrischaps/flint-demos"
+ref = "1e7a17614ee7ceadf6b19ddfc2e9b720ccbe0688"
+scene = "demos/kindling/kindling.scene.toml"
+kind = "demo"
+page = "https://github.com/chrischaps/flint-demos/tree/main/demos/kindling"
+poster = "demos/kindling/web/poster.jpg"
+
+[[game]]
+id = "understudy"
+title = "Understudy"
+line = "A wooden mannequin walks out of a live clearing, through a torn page, into a world drawn in pencil."
+controls = "silent · a 28 s loop that plays itself"
+touch = "silent · a 28 s loop that plays itself"
+repo = "chrischaps/flint-demos"
+ref = "1e7a17614ee7ceadf6b19ddfc2e9b720ccbe0688"
+scene = "demos/understudy/understudy.scene.toml"
+kind = "demo"
+page = "https://github.com/chrischaps/flint-demos/tree/main/demos/understudy"
+poster = "demos/understudy/web/poster.jpg"
+
+[[game]]
+id = "relief"
+title = "Relief"
+line = "An island grown from one terrain recipe, shown round in nine stations, or walked."
+controls = "silent · it tours itself · ← → or 1 to 9 for the stations · Tab to walk (WASD, mouse) · R the recipe · H hides the words"
+touch = "silent · it tours itself · best with a keyboard"
+repo = "chrischaps/flint-demos"
+ref = "1e7a17614ee7ceadf6b19ddfc2e9b720ccbe0688"
+scene = "demos/relief/relief.scene.toml"
+kind = "demo"
+page = "https://github.com/chrischaps/flint-demos/tree/main/demos/relief"
+poster = "demos/relief/web/poster.jpg"
+
+[[game]]
+id = "luminarium"
+title = "The Luminarium"
+line = "A hall of PBR stone, wood and tile under many coloured lights and cascaded shadows, to walk through."
+controls = "silent · WASD to walk, mouse to look · Esc frees the pointer"
+touch = "silent · best with a keyboard and mouse"
+repo = "chrischaps/flint-demos"
+ref = "1e7a17614ee7ceadf6b19ddfc2e9b720ccbe0688"
+scene = "demos/luminarium/luminarium.scene.toml"
+kind = "demo"
+page = "https://github.com/chrischaps/flint-demos/tree/main/demos/luminarium"
+poster = "demos/luminarium/web/poster.jpg"
+
+[[game]]
+id = "murmuration"
+title = "Murmuration"
+line = "A night garden of particle effects round a flock of four thousand motes, in twelve stations."
+controls = "silent · it tours itself · ← → or 1 to 9, 0 for the stations · B a burst · Space a lantern · H hides the words"
+touch = "silent · it tours itself · best with a keyboard"
+repo = "chrischaps/flint-demos"
+ref = "1e7a17614ee7ceadf6b19ddfc2e9b720ccbe0688"
+scene = "demos/murmuration/murmuration.scene.toml"
+kind = "demo"
+page = "https://github.com/chrischaps/flint-demos/tree/main/demos/murmuration"
+poster = "demos/murmuration/web/poster.jpg"

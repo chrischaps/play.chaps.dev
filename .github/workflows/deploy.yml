@@ -1,0 +1,133 @@
+# play.chaps.dev: the front page, the Flint web player and every game in
+# games.toml, published as this repo's GitHub Pages site.
+#
+# A push to main builds and deploys it. A pull request builds it as a trial
+# and publishes nothing (the site it would have deployed is the run's
+# `github-pages` artifact). `gh workflow run deploy.yml -f flint_ref=main`
+# builds every game here against another Flint commit or branch, also as a
+# trial, and so does the weekly run against Flint main: a pin moved forward
+# then finds no surprise. Pages takes the upload from Actions, so no wasm or
+# bundle is ever committed.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Mondays: every game against Flint main, deploying nothing
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+    inputs:
+      flint_ref:
+        description: "A Flint commit or branch instead of games.toml's pin (a trial: nothing is deployed)"
+        required: false
+        default: ""
+
+concurrency:
+  group: pages-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build play.chaps.dev
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    outputs:
+      trial: ${{ steps.pin.outputs.trial }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Which Flint
+        id: pin
+        env:
+          ASKED: ${{ github.event_name == 'schedule' && 'main' || inputs.flint_ref }}
+        run: |
+          pin=$(python3 -c "import tomllib; print(tomllib.load(open('games.toml', 'rb'))['flint']['ref'])")
+          if [ -n "$ASKED" ]; then
+            echo "ref=$ASKED" >> "$GITHUB_OUTPUT"
+            echo "trial=true" >> "$GITHUB_OUTPUT"
+            echo "Flint $ASKED, not the pin $pin: a trial, nothing deployed"
+          else
+            echo "ref=$pin" >> "$GITHUB_OUTPUT"
+            echo "trial=false" >> "$GITHUB_OUTPUT"
+            echo "Flint $pin (games.toml)"
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          repository: chrischaps/Flint
+          ref: ${{ steps.pin.outputs.ref }}
+          path: flint
+
+      # The flint CLI packs the games. It links the desktop player, so it
+      # needs the native audio, gamepad and windowing headers to build.
+      - name: Install Linux dependencies
+        timeout-minutes: 15
+        run: bash flint/scripts/linux-build-deps.sh
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: flint
+          key: play
+
+      # trunk fetches wasm-bindgen and wasm-opt itself
+      - name: Install trunk
+        run: |
+          curl -sSL https://github.com/trunk-rs/trunk/releases/download/v0.21.14/trunk-x86_64-unknown-linux-gnu.tar.gz | tar -xz
+          sudo mv trunk /usr/local/bin/
+
+      # web-release (Flint's Cargo.toml) is release tuned for bytes:
+      # opt-level z, fat LTO, one codegen unit, panic = abort.
+      - name: Build the web player
+        working-directory: flint/crates/flint-player
+        run: trunk build --release --cargo-profile web-release --dist "$GITHUB_WORKSPACE/play-dist"
+
+      - name: Build the flint CLI
+        working-directory: flint
+        run: cargo build -p flint-cli --bin flint
+
+      # Each game at its pin, through `flint export web`, into public/play
+      - name: Export the games
+        run: python3 build.py --flint-src flint --player play-dist --flint flint/target/debug/flint
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build the front page
+        run: |
+          npm ci
+          npm run build
+
+      - name: What the site holds
+        run: |
+          cat dist/play/built-from.txt
+          du -ah dist | sort -h | tail -n 12
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && needs.build.outputs.trial == 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

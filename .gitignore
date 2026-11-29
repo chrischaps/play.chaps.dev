@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+# What build.py writes: the exported player and every game (hundreds of MB)
+public/play/
+public/play-src/
+# A local Flint checkout or player build, if kept here
+flint/
+play-dist/

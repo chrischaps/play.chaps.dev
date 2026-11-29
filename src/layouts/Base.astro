@@ -1,0 +1,47 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  /** An absolute URL for the link preview's picture */
+  image?: string;
+}
+
+const { title, description, image } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- The old addresses (Flint#103: /?game=float, and chaps.dev's
+         /?game=float&embed=1 iframes) were the player's. It lives in play/
+         now (Flint#1813), so any of them goes on there before this page draws. -->
+    <script is:inline>
+      (() => {
+        const q = location.search;
+        if (/[?&](game|bundle|scene|embed)=/.test(q)) location.replace(`play/${q}${location.hash}`);
+        if (matchMedia('(pointer: coarse)').matches) document.documentElement.dataset.touch = '';
+        if (!('gpu' in navigator)) document.documentElement.dataset.nogpu = '';
+      })();
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0a0a0b" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="apple-touch-icon" href="play/icons/flint-180.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={image} />}
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,96 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply bg-surface text-text-primary antialiased;
+    font-feature-settings: 'kern' 1, 'liga' 1;
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    @apply font-sans leading-relaxed;
+  }
+
+  ::selection {
+    @apply bg-accent/30 text-text-primary;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-surface;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .link {
+    @apply text-accent hover:text-accent-hover transition-colors duration-150 underline underline-offset-2 decoration-accent/40 hover:decoration-accent;
+  }
+
+  .tag {
+    @apply inline-block px-2 py-0.5 text-2xs font-mono uppercase tracking-wider bg-surface-overlay text-text-secondary border border-border rounded;
+  }
+
+  .btn {
+    @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-surface-overlay border border-border rounded hover:bg-surface-raised hover:border-text-muted transition-all duration-150;
+  }
+
+  .btn-primary {
+    @apply btn bg-accent border-accent text-surface font-semibold hover:bg-accent-hover hover:border-accent-hover;
+  }
+
+  .kicker {
+    @apply font-mono text-xs uppercase tracking-[0.18em] text-text-muted;
+  }
+}
+
+/* The firelight over the page's head: one warm glow, nothing that moves. */
+.glow {
+  background:
+    radial-gradient(55% 60% at 18% -10%, rgb(242 154 74 / 0.13), transparent 70%),
+    radial-gradient(40% 40% at 85% 0%, rgb(242 154 74 / 0.05), transparent 70%);
+}
+
+/* How it's played: the keyboard line on a desk, the thumb line on a phone.
+   The <html data-touch> mark is set in the head before anything draws. */
+.hands {
+  display: none;
+}
+[data-touch] .hands {
+  display: block;
+}
+[data-touch] .desk {
+  display: none;
+}
+
+/* Only a browser without WebGPU sees this; the head marks <html data-nogpu>. */
+.nogpu {
+  display: none;
+}
+[data-nogpu] .nogpu {
+  display: block;
+}
+
+/* A card's film, over its poster while the pointer rests there. */
+.card video {
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+.card[data-playing] video {
+  opacity: 1;
+}

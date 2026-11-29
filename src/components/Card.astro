@@ -1,0 +1,62 @@
+---
+import type { Game } from '../lib/games';
+import { hueOf } from '../lib/games';
+
+interface Props {
+  game: Game;
+}
+
+const { game } = Astro.props;
+const hue = hueOf(game.id);
+---
+
+<li>
+  <a
+    href={game.href}
+    class="card group flex h-full flex-col bg-surface-raised border border-border rounded-lg overflow-hidden hover:border-text-muted transition-colors duration-200"
+    data-video={game.video}
+  >
+    <div class="relative aspect-video overflow-hidden bg-surface-overlay">
+      {game.poster ? (
+        <img
+          src={game.poster}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+        />
+      ) : (
+        <div
+          class="absolute inset-0 flex items-end p-4"
+          style={`background: radial-gradient(120% 90% at 20% 0%, hsl(${hue} 45% 22%), hsl(${(hue + 40) % 360} 30% 9%))`}
+        >
+          <span class="font-mono text-xs uppercase tracking-[0.2em] text-white/50">{game.title}</span>
+        </div>
+      )}
+      {game.video && (
+        <video
+          class="absolute inset-0 h-full w-full object-cover"
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-hidden="true"
+        />
+      )}
+      <div class="absolute left-2 top-2 flex gap-1.5">
+        <span class="tag !bg-surface/80 backdrop-blur-sm">{game.sound ? 'Sound' : 'Silent'}</span>
+        {game.orientation === 'landscape' && <span class="tag hands !bg-surface/80 backdrop-blur-sm">Sideways</span>}
+      </div>
+    </div>
+
+    <div class="flex flex-1 flex-col p-4">
+      <h3 class="font-semibold group-hover:text-accent transition-colors">{game.title}</h3>
+      {game.line && <p class="mt-1.5 text-sm text-text-secondary">{game.line}</p>}
+      {game.controls && <p class="desk mt-3 font-mono text-2xs leading-relaxed text-text-muted">{game.controls}</p>}
+      {game.touch && <p class="hands mt-3 font-mono text-2xs leading-relaxed text-text-muted">{game.touch}</p>}
+      <span class="mt-auto pt-4 font-mono text-xs text-accent opacity-80 group-hover:opacity-100 transition-opacity">
+        Play <span aria-hidden="true">→</span>
+      </span>
+    </div>
+  </a>
+</li>

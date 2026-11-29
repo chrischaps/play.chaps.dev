@@ -1,0 +1,208 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import { loadSite, hueOf } from '../lib/games';
+
+const { games, flint, built } = loadSite();
+const featured = games.find((g) => g.featured);
+const shelf = (kind: 'game' | 'demo') => games.filter((g) => g.kind === kind && g !== featured);
+const playable = shelf('game');
+const demos = shelf('demo');
+const short = flint.slice(0, 7);
+const site = Astro.site!;
+const absolute = (url?: string) => (url ? new URL(url, site).href : undefined);
+const repos = [...new Set(games.map((g) => g.from))];
+
+const description =
+  'Games and small worlds made with Flint, a game engine written in Rust, playing in your browser on WebGPU.';
+---
+
+<Base title="Play | chaps.dev" description={description} image={absolute(featured?.poster)}>
+  <div class="glow">
+    <header>
+      <nav class="max-w-wide mx-auto px-6 py-4 flex items-center justify-between gap-6">
+        <a href="./" class="font-mono text-lg font-semibold hover:text-accent transition-colors">
+          play<span class="text-text-muted">.chaps.dev</span>
+        </a>
+        <ul class="flex items-center gap-5 text-sm">
+          {playable.length > 0 && <li class="hidden sm:block"><a href="#games" class="text-text-secondary hover:text-text-primary transition-colors">Games</a></li>}
+          {demos.length > 0 && <li class="hidden sm:block"><a href="#demos" class="text-text-secondary hover:text-text-primary transition-colors">Demos</a></li>}
+          <li class="hidden sm:block"><a href="#engine" class="text-text-secondary hover:text-text-primary transition-colors">The engine</a></li>
+          <li><a href="https://chaps.dev/" class="text-text-secondary hover:text-text-primary transition-colors">chaps.dev <span aria-hidden="true">↗</span></a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <section class="max-w-wide mx-auto px-6 pt-14 pb-12 sm:pt-20">
+      <p class="kicker">
+        <a href="https://chaps.dev/" class="hover:text-text-secondary transition-colors">chaps.dev</a>
+        <span class="mx-1.5" aria-hidden="true">/</span>Flint
+      </p>
+      <h1 class="mt-4 text-5xl sm:text-6xl font-semibold tracking-tight">Play</h1>
+      <p class="mt-5 max-w-content text-lg text-text-secondary">
+        Games and small worlds made with Flint, a game engine written in Rust, running here in
+        your browser. Nothing to install: pick one and press Begin.
+      </p>
+      <p class="nogpu mt-6 max-w-content rounded border border-accent/30 bg-accent-subtle/40 px-4 py-3 text-sm text-text-secondary">
+        This browser doesn't offer WebGPU, so each one opens to a film of it instead. They play in
+        Chrome and Edge 113 or later, in Safari 26 or later, and in Firefox on Windows.
+      </p>
+    </section>
+  </div>
+
+  <main class="flex-1">
+    {featured && (
+      <section class="max-w-wide mx-auto px-6" aria-label={`Featured: ${featured.title}`}>
+        <a
+          href={featured.href}
+          class="card group relative block overflow-hidden rounded-xl border border-border bg-surface-raised hover:border-text-muted transition-colors"
+          data-video={featured.video}
+          data-autoplay
+        >
+          <div class="relative aspect-[4/5] sm:aspect-[16/9] lg:aspect-[21/9]">
+            {featured.poster ? (
+              <img src={featured.poster} alt="" class="absolute inset-0 h-full w-full object-cover" />
+            ) : (
+              <div class="absolute inset-0" style={`background: radial-gradient(120% 90% at 20% 0%, hsl(${hueOf(featured.id)} 45% 22%), #0a0a0b)`} />
+            )}
+            {featured.video && (
+              <video class="absolute inset-0 h-full w-full object-cover" muted loop playsinline preload="none" aria-hidden="true" />
+            )}
+            <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/40 to-transparent" />
+            <div class="absolute inset-x-0 bottom-0 p-6 sm:p-10">
+              <p class="kicker !text-text-secondary">{featured.sound ? 'Sound on' : 'Silent'}</p>
+              <h2 class="mt-2 text-3xl sm:text-5xl font-semibold tracking-tight">{featured.title}</h2>
+              {featured.line && <p class="mt-3 max-w-content text-base sm:text-lg text-text-primary/85">{featured.line}</p>}
+              <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+                <span class="btn-primary">Play <span aria-hidden="true">→</span></span>
+                {featured.controls && <span class="desk font-mono text-2xs text-text-secondary">{featured.controls}</span>}
+                {featured.touch && <span class="hands font-mono text-2xs text-text-secondary">{featured.touch}</span>}
+              </div>
+            </div>
+          </div>
+        </a>
+        {(featured.film || featured.page) && (
+          <p class="mt-3 text-sm text-text-muted">
+            {featured.film}
+            {featured.page && (
+              <>
+                {featured.film && ' '}
+                <a href={featured.page} class="link !text-text-secondary">About {featured.title}</a>
+              </>
+            )}
+          </p>
+        )}
+      </section>
+    )}
+
+    {playable.length > 0 && (
+      <section id="games" class="max-w-wide mx-auto px-6 pt-16 scroll-mt-6">
+        <div class="flex items-baseline justify-between gap-4 border-b border-border pb-3">
+          <h2 class="text-xl font-semibold">Games</h2>
+          <span class="font-mono text-xs text-text-muted">{playable.length + (featured?.kind === 'game' ? 1 : 0)}</span>
+        </div>
+        <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {playable.map((game) => <Card game={game} />)}
+        </ul>
+      </section>
+    )}
+
+    {demos.length > 0 && (
+      <section id="demos" class="max-w-wide mx-auto px-6 pt-16 scroll-mt-6">
+        <div class="flex items-baseline justify-between gap-4 border-b border-border pb-3">
+          <h2 class="text-xl font-semibold">Demos</h2>
+          <span class="font-mono text-xs text-text-muted">{demos.length}</span>
+        </div>
+        <p class="mt-4 max-w-content text-sm text-text-secondary">
+          Short pieces from <a href="https://github.com/chrischaps/flint-demos" class="link">flint-demos</a>,
+          each one about a single part of the engine. Most of them play themselves.
+        </p>
+        <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {demos.map((game) => <Card game={game} />)}
+        </ul>
+      </section>
+    )}
+
+    <section id="engine" class="max-w-wide mx-auto px-6 pt-20 pb-8 scroll-mt-6">
+      <div class="grid gap-10 rounded-xl border border-border bg-surface-raised p-6 sm:p-10 md:grid-cols-[1.4fr_1fr]">
+        <div>
+          <p class="kicker">The engine</p>
+          <h2 class="mt-3 text-2xl font-semibold">Every one of these is Flint</h2>
+          <p class="mt-4 text-text-secondary">
+            Flint is a 3D game engine written in Rust, made to be worked from the command line, by people
+            and by AI agents alike. Scenes are TOML, scripts are Rhai, and what you play here is the same
+            renderer, physics and sound as the desktop player, compiled to WebAssembly and drawn with WebGPU.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="https://docs.chaps.dev/flint/" class="btn">The book</a>
+            <a href="https://github.com/chrischaps/Flint" class="btn">Source</a>
+            <a href="https://chaps.dev/projects/flint/" class="btn">On chaps.dev</a>
+          </div>
+        </div>
+        <dl class="grid content-start gap-y-3 font-mono text-xs">
+          <div class="flex justify-between gap-4 border-b border-border pb-3">
+            <dt class="text-text-muted">built from</dt>
+            <dd>
+              <a href={`https://github.com/chrischaps/Flint/commit/${flint}`} class="text-text-secondary hover:text-accent transition-colors">Flint {short}</a>
+            </dd>
+          </div>
+          <div class="flex justify-between gap-4 border-b border-border pb-3">
+            <dt class="text-text-muted">drawn with</dt><dd class="text-text-secondary">wgpu → WebGPU</dd>
+          </div>
+          <div class="flex justify-between gap-4 border-b border-border pb-3">
+            <dt class="text-text-muted">on this page</dt>
+            <dd class="text-text-secondary">{games.filter((g) => g.kind === 'game').length} games · {games.filter((g) => g.kind === 'demo').length} demos</dd>
+          </div>
+          <div class="flex justify-between gap-4">
+            <dt class="text-text-muted">from</dt>
+            <dd class="text-right text-text-secondary">{repos.length} repos</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-border mt-12">
+    <div class="max-w-wide mx-auto px-6 py-6 flex flex-wrap items-center justify-between gap-3 text-sm font-mono text-text-muted">
+      <span>© {new Date().getFullYear()} <a href="https://chaps.dev/" class="hover:text-text-secondary transition-colors">chaps.dev</a></span>
+      <a href="https://github.com/chrischaps/play.chaps.dev" class="hover:text-text-secondary transition-colors">
+        this page's source
+      </a>
+    </div>
+    {!built && <p class="pb-6 text-center font-mono text-2xs text-accent">Not built: run build.py for the player and the pictures.</p>}
+  </footer>
+
+  <!-- A card's film plays over its poster while the pointer rests on it, and
+       the featured one plays on its own; neither for reduced motion, a
+       finger, or a saving connection. The film loads only when it's wanted. -->
+  <script is:inline>
+    (() => {
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const saving = navigator.connection && navigator.connection.saveData;
+      if (still || saving) return;
+      const start = (card) => {
+        const video = card.querySelector('video');
+        if (!video) return;
+        if (!video.src) video.src = card.dataset.video;
+        video.play().then(() => (card.dataset.playing = ''), () => {});
+      };
+      const stop = (card) => {
+        const video = card.querySelector('video');
+        if (!video) return;
+        video.pause();
+        delete card.dataset.playing;
+      };
+      for (const card of document.querySelectorAll('.card[data-video]')) {
+        if ('autoplay' in card.dataset) {
+          // The featured film: while it's on screen
+          new IntersectionObserver(([e]) => (e.isIntersecting ? start(card) : stop(card)), { threshold: 0.25 }).observe(card);
+          continue;
+        }
+        card.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && start(card));
+        card.addEventListener('pointerleave', () => stop(card));
+        card.addEventListener('focus', () => start(card));
+        card.addEventListener('blur', () => stop(card));
+      }
+    })();
+  </script>
+</Base>
