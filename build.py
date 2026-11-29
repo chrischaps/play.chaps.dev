@@ -171,7 +171,7 @@ def script_check(flint, game, src):
             continue
         file = Path(d.get("file") or "?")
         try:
-            file = file.relative_to(src)
+            file = file.resolve().relative_to(src.resolve())
         except ValueError:
             pass
         if file.parts and file.parts[0] == "engine":
