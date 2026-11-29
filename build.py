@@ -172,6 +172,12 @@ def main():
 
     if not (args.player / "index.html").is_file():
         sys.exit(f"{args.player} has no index.html: run `trunk build --release` in crates/flint-player")
+    # The player is served from play/, so its page must name its script and
+    # wasm relative to itself. trunk's default public URL is "/", which
+    # points them at the site's root, where they 404 once a game starts.
+    rooted = re.findall(r"""['"]/flint-web[^'"]*""", (args.player / "index.html").read_text(encoding="utf-8"))
+    if rooted:
+        sys.exit(f"{args.player}/index.html loads {rooted[0][1:]} from the site's root: build the player with `trunk build --public-url ./`")
     pin, games = load(args.games, args.flint_src)
     head = head_of(args.flint_src)
     if head != pin:

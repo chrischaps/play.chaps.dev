@@ -86,9 +86,12 @@ jobs:
 
       # web-release (Flint's Cargo.toml) is release tuned for bytes:
       # opt-level z, fat LTO, one codegen unit, panic = abort.
+      # --public-url ./ because the player lives at play/, not the root:
+      # trunk's default "/" sends its script and wasm to /flint-web-*.js,
+      # which is the front page's folder and 404s (build.py refuses it).
       - name: Build the web player
         working-directory: flint/crates/flint-player
-        run: trunk build --release --cargo-profile web-release --dist "$GITHUB_WORKSPACE/play-dist"
+        run: trunk build --release --cargo-profile web-release --public-url ./ --dist "$GITHUB_WORKSPACE/play-dist"
 
       - name: Build the flint CLI
         working-directory: flint

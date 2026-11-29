@@ -30,7 +30,7 @@ Move `[flint] ref` to the new commit. First, `gh workflow run deploy.yml -f flin
 ```bash
 # A Flint checkout at games.toml's [flint] ref, its player and its CLI
 git -C ../Flint worktree add ../Flint-play <ref>
-(cd ../Flint-play/crates/flint-player && trunk build --release --cargo-profile web-release --dist ../../../play.chaps.dev/play-dist)
+(cd ../Flint-play/crates/flint-player && trunk build --release --cargo-profile web-release --public-url ./ --dist ../../../play.chaps.dev/play-dist)
 (cd ../Flint-play && cargo build -p flint-cli --bin flint)
 
 python build.py --flint-src ../Flint-play --player play-dist --flint ../Flint-play/target/debug/flint --only sunprint
