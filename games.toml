@@ -53,10 +53,10 @@
 #   featured  true for the one game the page opens with, its film playing
 
 [flint]
-# Flint#1813's branch: `flint export web --home`, which sends the player's
-# bare address to this front page. Move it to that PR's merge commit once
-# it lands.
-ref = "57329e01700d8d1f9b6492ac6d71113cc4c6aa19"
+# Flint main 34314d56: past Flint#1813's merge (#1815, `flint export web
+# --home`), with the grass of tufts and blades (#1788) the demos are tuned
+# for, and the same tree as flint-demos' engine subtree at its pin.
+ref = "34314d56cbc904d78db3eea4a76dbb9e11266b96"
 
 [[game]]
 id = "float"
@@ -139,9 +139,10 @@ poster = "web/poster.jpg"
 
 # flint-demos (#1803): one repo of many demos, a card each, every one a
 # `scene` of the repo packed with what it reaches. The pin is flint-demos
-# PR #3's head: the engine subtree at Flint main 8c0cf8cd, a poster in each
-# demo's web/, and Relief's strata named by whole path so its bundle has
-# them all. Relief's terrain textures need Flint#1802, in the packer.
+# main after PR #4: the engine subtree at Flint main 34314d56 and the grass
+# of Relief, Kindling, Plaintext and Understudy retuned for #1788's tufts
+# of blades; before it, PR #3 gave each demo a poster in its web/ and named
+# Relief's strata by whole path so its bundle has them all. Relief's terrain textures need Flint#1802, in the packer.
 # None of them has sound, and none has a touch layout yet.
 
 [[game]]
@@ -151,7 +152,7 @@ line = "A roof garden at night turns into the text it is written in, and morning
 controls = "silent · a 52 s film that plays itself"
 touch = "silent · a 52 s film that plays itself"
 repo = "chrischaps/flint-demos"
-ref = "1e7a17614ee7ceadf6b19ddfc2e9b720ccbe0688"
+ref = "e55908f95cda930959a21367fd7937d1bc697384"
 scene = "demos/plaintext/plaintext.scene.toml"
 kind = "demo"
 page = "https://github.com/chrischaps/flint-demos/tree/main/demos/plaintext"
@@ -164,7 +165,7 @@ line = "A stone circle among living trees, drawn as a plan, a sketch and a wash,
 controls = "silent · a 52 s film that plays itself"
 touch = "silent · a 52 s film that plays itself"
 repo = "chrischaps/flint-demos"
-ref = "1e7a17614ee7ceadf6b19ddfc2e9b720ccbe0688"
+ref = "e55908f95cda930959a21367fd7937d1bc697384"
 scene = "demos/kindling/kindling.scene.toml"
 kind = "demo"
 page = "https://github.com/chrischaps/flint-demos/tree/main/demos/kindling"
@@ -177,7 +178,7 @@ line = "A wooden mannequin walks out of a live clearing, through a torn page, in
 controls = "silent · a 28 s loop that plays itself"
 touch = "silent · a 28 s loop that plays itself"
 repo = "chrischaps/flint-demos"
-ref = "1e7a17614ee7ceadf6b19ddfc2e9b720ccbe0688"
+ref = "e55908f95cda930959a21367fd7937d1bc697384"
 scene = "demos/understudy/understudy.scene.toml"
 kind = "demo"
 page = "https://github.com/chrischaps/flint-demos/tree/main/demos/understudy"
@@ -190,7 +191,7 @@ line = "An island grown from one terrain recipe, shown round in nine stations, o
 controls = "silent · it tours itself · ← → or 1 to 9 for the stations · Tab to walk (WASD, mouse) · R the recipe · H hides the words"
 touch = "silent · it tours itself · best with a keyboard"
 repo = "chrischaps/flint-demos"
-ref = "1e7a17614ee7ceadf6b19ddfc2e9b720ccbe0688"
+ref = "e55908f95cda930959a21367fd7937d1bc697384"
 scene = "demos/relief/relief.scene.toml"
 kind = "demo"
 page = "https://github.com/chrischaps/flint-demos/tree/main/demos/relief"
@@ -203,7 +204,7 @@ line = "A hall of PBR stone, wood and tile under many coloured lights and cascad
 controls = "silent · WASD to walk, mouse to look · Esc frees the pointer"
 touch = "silent · best with a keyboard and mouse"
 repo = "chrischaps/flint-demos"
-ref = "1e7a17614ee7ceadf6b19ddfc2e9b720ccbe0688"
+ref = "e55908f95cda930959a21367fd7937d1bc697384"
 scene = "demos/luminarium/luminarium.scene.toml"
 kind = "demo"
 page = "https://github.com/chrischaps/flint-demos/tree/main/demos/luminarium"
@@ -216,7 +217,7 @@ line = "A night garden of particle effects round a flock of four thousand motes,
 controls = "silent · it tours itself · ← → or 1 to 9, 0 for the stations · B a burst · Space a lantern · H hides the words"
 touch = "silent · it tours itself · best with a keyboard"
 repo = "chrischaps/flint-demos"
-ref = "1e7a17614ee7ceadf6b19ddfc2e9b720ccbe0688"
+ref = "e55908f95cda930959a21367fd7937d1bc697384"
 scene = "demos/murmuration/murmuration.scene.toml"
 kind = "demo"
 page = "https://github.com/chrischaps/flint-demos/tree/main/demos/murmuration"
