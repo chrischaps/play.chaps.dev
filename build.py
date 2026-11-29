@@ -146,6 +146,41 @@ def export(flint, game, src, player, out, home):
     return sorted(p.name for p in games.iterdir())
 
 
+# Script problems that fail at run time in any player: a call the engine
+# doesn't have, or has at another arity, or an import that isn't there.
+# Warnings and the rest of `flint check` stay the game's business.
+BREAKS = {"unknown-function", "wrong-arity", "missing-module"}
+
+
+def script_check(flint, game, src):
+    """`flint script check` (Flint#694) over what the game packs, against the
+    pinned Flint's script API. The web player is the stock one, with no
+    game's native extension functions, so a call the API lacks errors in the
+    browser on every frame it runs. A game's own engine/ subtree is left out:
+    its examples answer to the engine it was synced from. Returns the
+    problems, one line each."""
+    what = src / game["scene"] if game.get("scene") else src
+    r = subprocess.run([flint, "--json", "script", "check", str(what)], capture_output=True, text=True, encoding="utf-8")
+    try:
+        report = json.loads(r.stdout)
+    except json.JSONDecodeError:
+        return [f"flint script check gave no report (exit {r.returncode}): {r.stderr.strip()[-400:]}"]
+    problems = []
+    for d in report.get("diagnostics", []):
+        if d.get("severity") != "error" or d.get("code") not in BREAKS:
+            continue
+        file = Path(d.get("file") or "?")
+        try:
+            file = file.relative_to(src)
+        except ValueError:
+            pass
+        if file.parts and file.parts[0] == "engine":
+            continue
+        at = f"{file.as_posix()}:{d['line']}:{d.get('column', 1)}" if d.get("line") else file.as_posix()
+        problems.append(f"{at}: {d['code']}: {d['message']}")
+    return problems
+
+
 def head_of(checkout):
     try:
         return subprocess.run(
@@ -196,6 +231,7 @@ def main():
 
     work = args.out.parent / (args.out.name + "-src")
     source = [f"flint {head or pin}"]
+    broken = []
     for game in games:
         if game.get("path") is not None:
             # In the Flint checkout: packed where it is, at Flint's commit
@@ -210,10 +246,21 @@ def main():
             src = work / game["id"]
             fetch(game, src)
             source.append(f"{game['id']} {game['repo']}@{game['ref']}")
+        problems = script_check(flint, game, src)
+        for p in problems:
+            print(f"{game['id']}: {p}", flush=True)
+        if problems:
+            broken.append(game["id"])
+            continue
         files = export(flint, game, src, args.player, args.out, args.home)
         print(f"{game['id']}: {', '.join(files)}", flush=True)
     if work.exists():
         shutil.rmtree(work)
+    if broken:
+        sys.exit(
+            f"{', '.join(broken)}: scripts call what Flint {pin[:8]} doesn't have (above). "
+            "Move the game's ref to a commit synced with this Flint, or hold the [flint] ref back."
+        )
 
     listing = json.loads((args.out / "games.json").read_text(encoding="utf-8"))
     listed = [g["id"] for g in listing["games"]]
