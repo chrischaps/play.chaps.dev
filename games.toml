@@ -53,10 +53,11 @@
 #   featured  true for the one game the page opens with, its film playing
 
 [flint]
-# Flint main 025f8843, and the same tree as the engine subtree of every
-# game's repo at its pin below: their bundles pack engine/schemas from that
-# subtree, so the player and the schemas match.
-ref = "025f884359c04d39253c9594aa8034e3121b7c84"
+# Flint main a0ea12b2: 025f8843, the engine subtree of every game's repo at
+# its pin below, plus the player built for speed instead of size (Flint#2064).
+# Their bundles pack engine/schemas from that subtree, and #2064 changes no
+# schema, so the player and the schemas match.
+ref = "a0ea12b22c750d3c3b4854042232aa6685e22037"
 
 [[game]]
 id = "float"
