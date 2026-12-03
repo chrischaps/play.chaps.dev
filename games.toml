@@ -16,6 +16,26 @@
 # and `gh workflow run deploy.yml -f flint_ref=main` here tries one against
 # every game here without deploying.
 #
+# One player for every game (Flint#1537). Every game here plays on the one
+# web player in play/, built with every package: deploy.yml's plain `trunk
+# build`, which `flint export web --player` takes for every package (it has
+# no player.json). Flint can build a smaller player from a game's [packages]
+# (`flint build --web`), but a folder holds one player, so a player for some
+# games and not others would need a folder of its own for each list, and a
+# doorway at play/ that sends each game there. It isn't worth that here:
+#   - seven of the ten games (Sun Prints and the six flint-demos) list no
+#     packages, so they need every package;
+#   - of the other three, only Flint Kart's pin lists any (procgen = false,
+#     vehicle); Float's list is Float#10, Kandinski's came after its pin;
+#   - with all three listed, their player would be 6.80 MB of gzipped wasm
+#     against every package's 7.30 MB (Flint's docs/design/web.md, "A
+#     game's list"): 0.50 MB, 7%, for a second trunk build of about five
+#     minutes each deploy, and a second wasm for anyone who plays two games.
+# `flint export web` holds the player to every game's list, so a game here
+# needing a package the player lacks stops the deploy, naming it, before it
+# plays wrong. Look again when the lists leave out more (Flint ADR 0136's
+# later phases put the render features behind switches).
+#
 # [flint]
 #   ref     the Flint commit the player and the packer are built from
 #
