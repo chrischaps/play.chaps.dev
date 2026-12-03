@@ -53,10 +53,10 @@
 #   featured  true for the one game the page opens with, its film playing
 
 [flint]
-# Flint main 34314d56: past Flint#1813's merge (#1815, `flint export web
-# --home`), with the grass of tufts and blades (#1788) the demos are tuned
-# for, and the same tree as flint-demos' engine subtree at its pin.
-ref = "34314d56cbc904d78db3eea4a76dbb9e11266b96"
+# Flint main 025f8843, and the same tree as the engine subtree of every
+# game's repo at its pin below: their bundles pack engine/schemas from that
+# subtree, so the player and the schemas match.
+ref = "025f884359c04d39253c9594aa8034e3121b7c84"
 
 [[game]]
 id = "float"
@@ -70,8 +70,10 @@ repo = "chrischaps/Float"
 # 3772abca. Its F3 panels are schema lines (#744); the reality tears and the
 # underwater dunk are display styles (#746, ported off the render-mode shims
 # with #1035's patch, so #1036 can drop them); no deprecated script names
-# (set_post, self_entity, draw_sprite); and lightning puts the exposure back
-ref = "e9d4efc7e3a5da333b7cbd9c4493bae95608b618"
+# (set_post, self_entity, draw_sprite); and lightning puts the exposure back.
+# Then engine pulls only (Float#11, Float#13): its engine subtree is Flint
+# main 025f8843, which has the reality fix it carried (Flint#1538).
+ref = "18266d2ebfb2a02b30058ed4353c04bb22a9f456"
 page = "https://chaps.dev/projects/float/"
 video = "https://chaps.dev/projects/float/a-day-at-sea.mp4"
 poster = "https://chaps.dev/projects/float/poster-day.jpg"
@@ -95,8 +97,9 @@ repo = "chrischaps/FlintKart"
 # are the Lighthouse Bay retake (#158, FlintKart#67). Then the port to the
 # point-attr gap API (FlintKart#69-#73: e927c04 still called spline_is_gap,
 # gone since Flint#1325, and every AI kart errored each frame) and the
-# vehicle package (FlintKart#74). Its engine subtree is Flint main 78a28e64.
-ref = "60b8fd5b776ef746ac8538fd8853429907af7747"
+# vehicle package (FlintKart#74). Its engine subtree is Flint main 025f8843
+# (FlintKart#75).
+ref = "f57b2a3e366f41c2c2300a2c3afcd0a1bab4168f"
 page = "https://chaps.dev/projects/flint-kart/"
 # Paths, not URLs: build.py copies them from the repo beside the bundle.
 video = "web/kart-race.mp4"
@@ -118,8 +121,10 @@ repo = "chrischaps/Kandinski"
 # Now with touch controls: a stick, BRAKE, DRIFT and BOOST, and menus by tap.
 # Then a Settings menu (from the title and the pause menu), the
 # pulse (natively; it stays off on the web), and the engine subtree at Flint
-# main 5224a794 plus #899, with the HUD on the ADR 0116 script names.
-ref = "af91369d89308a3cdb26510f8df17a3491678872"
+# main 5224a794 plus #899, with the HUD on the ADR 0116 script names. Then
+# its [packages] list (Kandinski#2) and the engine subtree at Flint main
+# 025f8843 (Kandinski#4).
+ref = "63dbc4edbc28e792a6acf511cda421a739107974"
 # A path, not a URL: build.py copies it from the repo beside the bundle.
 poster = "web/afterglow-poster.jpg"
 
@@ -140,7 +145,8 @@ poster = "web/poster.jpg"
 
 # flint-demos (#1803): one repo of many demos, a card each, every one a
 # `scene` of the repo packed with what it reaches. The pin is flint-demos
-# main after PR #4: the engine subtree at Flint main 34314d56 and the grass
+# main after PR #6: the engine subtree at Flint main 025f8843 (PR #5 added
+# Cascade, which has no card here yet). Before it, PR #4 had the grass
 # of Relief, Kindling, Plaintext and Understudy retuned for #1788's tufts
 # of blades; before it, PR #3 gave each demo a poster in its web/ and named
 # Relief's strata by whole path so its bundle has them all. Relief's terrain textures need Flint#1802, in the packer.
@@ -153,7 +159,7 @@ line = "A roof garden at night turns into the text it is written in, and morning
 controls = "silent · a 52 s film that plays itself"
 touch = "silent · a 52 s film that plays itself"
 repo = "chrischaps/flint-demos"
-ref = "e55908f95cda930959a21367fd7937d1bc697384"
+ref = "83344dc99d5bbbc6b758bd7eb1150bacf273d562"
 scene = "demos/plaintext/plaintext.scene.toml"
 kind = "demo"
 page = "https://github.com/chrischaps/flint-demos/tree/main/demos/plaintext"
@@ -166,7 +172,7 @@ line = "A stone circle among living trees, drawn as a plan, a sketch and a wash,
 controls = "silent · a 52 s film that plays itself"
 touch = "silent · a 52 s film that plays itself"
 repo = "chrischaps/flint-demos"
-ref = "e55908f95cda930959a21367fd7937d1bc697384"
+ref = "83344dc99d5bbbc6b758bd7eb1150bacf273d562"
 scene = "demos/kindling/kindling.scene.toml"
 kind = "demo"
 page = "https://github.com/chrischaps/flint-demos/tree/main/demos/kindling"
@@ -179,7 +185,7 @@ line = "A wooden mannequin walks out of a live clearing, through a torn page, in
 controls = "silent · a 28 s loop that plays itself"
 touch = "silent · a 28 s loop that plays itself"
 repo = "chrischaps/flint-demos"
-ref = "e55908f95cda930959a21367fd7937d1bc697384"
+ref = "83344dc99d5bbbc6b758bd7eb1150bacf273d562"
 scene = "demos/understudy/understudy.scene.toml"
 kind = "demo"
 page = "https://github.com/chrischaps/flint-demos/tree/main/demos/understudy"
@@ -192,7 +198,7 @@ line = "An island grown from one terrain recipe, shown round in nine stations, o
 controls = "silent · it tours itself · ← → or 1 to 9 for the stations · Tab to walk (WASD, mouse) · R the recipe · H hides the words"
 touch = "silent · it tours itself · best with a keyboard"
 repo = "chrischaps/flint-demos"
-ref = "e55908f95cda930959a21367fd7937d1bc697384"
+ref = "83344dc99d5bbbc6b758bd7eb1150bacf273d562"
 scene = "demos/relief/relief.scene.toml"
 kind = "demo"
 page = "https://github.com/chrischaps/flint-demos/tree/main/demos/relief"
@@ -205,7 +211,7 @@ line = "A hall of PBR stone, wood and tile under many coloured lights and cascad
 controls = "silent · WASD to walk, mouse to look · Esc frees the pointer"
 touch = "silent · best with a keyboard and mouse"
 repo = "chrischaps/flint-demos"
-ref = "e55908f95cda930959a21367fd7937d1bc697384"
+ref = "83344dc99d5bbbc6b758bd7eb1150bacf273d562"
 scene = "demos/luminarium/luminarium.scene.toml"
 kind = "demo"
 page = "https://github.com/chrischaps/flint-demos/tree/main/demos/luminarium"
@@ -218,7 +224,7 @@ line = "A night garden of particle effects round a flock of four thousand motes,
 controls = "silent · it tours itself · ← → or 1 to 9, 0 for the stations · B a burst · Space a lantern · H hides the words"
 touch = "silent · it tours itself · best with a keyboard"
 repo = "chrischaps/flint-demos"
-ref = "e55908f95cda930959a21367fd7937d1bc697384"
+ref = "83344dc99d5bbbc6b758bd7eb1150bacf273d562"
 scene = "demos/murmuration/murmuration.scene.toml"
 kind = "demo"
 page = "https://github.com/chrischaps/flint-demos/tree/main/demos/murmuration"
