@@ -53,11 +53,12 @@
 #   featured  true for the one game the page opens with, its film playing
 
 [flint]
-# Flint main a0ea12b2: 025f8843, the engine subtree of every game's repo at
-# its pin below, plus the player built for speed instead of size (Flint#2064).
-# Their bundles pack engine/schemas from that subtree, and #2064 changes no
-# schema, so the player and the schemas match.
-ref = "a0ea12b22c750d3c3b4854042232aa6685e22037"
+# Flint main a2870b8d: 025f8843, the engine subtree of every game's repo at
+# its pin below, plus the player built for speed instead of size (Flint#2064)
+# and outlined text's pictures kept a while (Flint#2066). Their bundles pack
+# engine/schemas from that subtree, and neither changes a schema, so the
+# player and the schemas match.
+ref = "a2870b8d677c0fa0305fb6bcad51b5b68126f694"
 
 [[game]]
 id = "float"
@@ -99,8 +100,8 @@ repo = "chrischaps/FlintKart"
 # point-attr gap API (FlintKart#69-#73: e927c04 still called spline_is_gap,
 # gone since Flint#1325, and every AI kart errored each frame) and the
 # vehicle package (FlintKart#74). Its engine subtree is Flint main 025f8843
-# (FlintKart#75).
-ref = "f57b2a3e366f41c2c2300a2c3afcd0a1bab4168f"
+# (FlintKart#75). Then the chase camera without its pulse (FlintKart#76).
+ref = "db2fafeda615cf0aca64a9b88528e0fb2de2f30b"
 page = "https://chaps.dev/projects/flint-kart/"
 # Paths, not URLs: build.py copies them from the repo beside the bundle.
 video = "web/kart-race.mp4"
