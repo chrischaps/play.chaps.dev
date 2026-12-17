@@ -11,7 +11,7 @@ It lived in the Flint repo until [Flint#1813](https://github.com/chrischaps/Flin
 | | |
 |---|---|
 | `games.toml` | The Flint commit the site is built with, and every game: its repo and commit, its words, its shelf. Every key is described at the top |
-| `build.py` | Exports each game with `flint export web` into `public/play/` (the player, `games/<id>/`, `games.json`) |
+| `build.py` | Exports each game with `flint export web` into `public/play/` (the player, `games/<id>/`, `games.json`), and unpacks a game with a player of its own into `public/<id>/` |
 | `src/` | The front page. It reads `games.toml` and `public/play/games.json` |
 | `.github/workflows/deploy.yml` | Builds Flint at the pin, runs `build.py`, builds the page and deploys it to Pages |
 
@@ -20,6 +20,24 @@ It lived in the Flint repo until [Flint#1813](https://github.com/chrischaps/Flin
 1. Give the game a `bundle.toml` and a poster (see Flint's book, *Publishing to the web*).
 2. Add a `[[game]]` to `games.toml` with its repo and a full commit SHA.
 3. Open a PR. It builds the whole site as a trial, and the run's `github-pages` artifact is the site it would deploy.
+
+## A game with a player of its own
+
+The shared player in `play/` is Flint's, with Flint's packages. A game with Rust of its own (SkiMountain's `ski` and `net` packages) can't run on it, and a game in a private repo can't be fetched by the deploy. Such a game is exported on a machine that has it and put up as a release of this repo. `games.toml` names the file (`export`) and its `sha256`, and the deploy unpacks it into a folder of its id: `play.chaps.dev/skimountain/`.
+
+```bash
+# In the game, from a clean checkout of the commit that `ref` will name
+flint build --web                         # its own web player: <target>/web-player-<key>/
+flint export web . --scene scenes/run.scene.toml --name skimountain --player <that folder> \
+  --home ../ --meta poster=<a picture in the game> --out dist/web --clean
+tar -C dist/web -czf skimountain-web.tar.gz .
+sha256sum skimountain-web.tar.gz
+
+# Here: the file, then games.toml's ref, export and sha256 in a PR
+gh release create skimountain-<commit> skimountain-web.tar.gz --title "SkiMountain <commit>, for the web"
+```
+
+Use a new release for each build, and leave the old one: going back is the old three lines in `games.toml`. The words on the card and the gate are `games.toml`'s, so changing them needs no new export.
 
 ## Taking a new Flint
 

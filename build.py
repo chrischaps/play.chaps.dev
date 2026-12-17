@@ -18,6 +18,12 @@ games.json in games.toml's order. `--home ../` (Flint#1813) has the player's
 bare address hand over to the front page, and quit_game() come back to it.
 This script then writes built-from.txt: the Flint commit and each game's.
 
+An `export` game brings a player of its own (SkiMountain: its ski model is
+Rust, built into its player) and is already exported: a .tar.gz of a `flint
+export web` folder, held to its `sha256`. It is unpacked beside play/, into
+public/<id>/, so `<id>/` plays it, and games.toml's words are laid over its
+games.json. Nothing of it is built here.
+
 A `path` game is a folder of the Flint checkout (Sun Prints), exported at
 the engine's own commit. `--games-src DIR` packs from DIR/<id> folders
 already there instead of fetching, for trying a local checkout, and `--only
@@ -28,6 +34,7 @@ into dist/, which is the site.
 """
 
 import argparse
+import hashlib
 import io
 import json
 import re
@@ -48,6 +55,8 @@ PUBLIC = ("title", "line", "controls", "touch", "orientation", "page", "video", 
 # What `orientation` may say; unset, a phone turns the game freely.
 ORIENTATIONS = ("landscape",)
 KINDS = ("game", "demo")
+# Folders of the site an `export` game can't take for its own
+TAKEN = ("play", "play-src", "_astro")
 
 
 def local_folder(flint_src, game):
@@ -79,6 +88,16 @@ def load(path, flint_src):
         if g.get("kind", "game") not in KINDS:
             sys.exit(f"{path}: {g['id']}: kind must be one of {KINDS}, not {g['kind']!r}")
         featured += bool(g.get("featured"))
+        if g.get("export") is not None:
+            if not str(g["export"]).startswith("https://"):
+                sys.exit(f"{path}: {g['id']}: export must be an https URL, not {g['export']!r}")
+            if not re.fullmatch(r"[0-9a-f]{64}", g.get("sha256", "")):
+                sys.exit(f"{path}: {g['id']}: an export needs its file's sha256")
+            if g["id"] in TAKEN:
+                sys.exit(f"{path}: {g['id']}: an export is served from a folder of its id, and the site has that one")
+            for key in ("path", "scene"):
+                if g.get(key):
+                    sys.exit(f"{path}: {g['id']}: an export is packed already: no {key}")
         if g.get("path") is not None:
             # A folder of the Flint checkout, built at the engine's own commit: no pin
             if g.get("repo") or g.get("ref"):
@@ -122,6 +141,38 @@ def fetch(game, into):
                 continue
             member.name = parts[1]
             tar.extract(member, into, filter="data")
+
+
+def unpack_export(game, into, home):
+    """An `export` game's folder, player and all, into `into`: fetched, held
+    to its sha256, and given games.toml's words (its `video` and `poster`
+    stay the export's own, which it carries beside the bundle)."""
+    print(f"fetching {game['id']}'s export: {game['export']}", flush=True)
+    with urllib.request.urlopen(game["export"]) as r:
+        data = r.read()
+    got = hashlib.sha256(data).hexdigest()
+    if got != game["sha256"]:
+        sys.exit(f"{game['id']}: the export's sha256 is {got}, not games.toml's {game['sha256']}")
+    if into.exists():
+        shutil.rmtree(into)
+    into.mkdir(parents=True)
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
+        tar.extractall(into, filter="data")
+    listing_file = into / "games.json"
+    if not (into / "index.html").is_file() or not listing_file.is_file():
+        sys.exit(f"{game['id']}: the export has no index.html and games.json at its root: is it a `flint export web` folder?")
+    listing = json.loads(listing_file.read_text(encoding="utf-8"))
+    ids = [g["id"] for g in listing["games"]]
+    if ids != [game["id"]]:
+        sys.exit(f"{game['id']}: the export holds {ids}: export it alone, with --name {game['id']}")
+    if not (into / "games" / game["id"] / f"{game['id']}.flintpack").is_file():
+        sys.exit(f"{game['id']}: the export has no games/{game['id']}/{game['id']}.flintpack")
+    entry = listing["games"][0]
+    for key in PUBLIC:
+        if key not in ("video", "poster") and game.get(key):
+            entry[key] = game[key]
+    listing["home"] = home
+    listing_file.write_text(json.dumps(listing, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def export(flint, game, src, player, out, home):
@@ -233,6 +284,11 @@ def main():
     source = [f"flint {head or pin}"]
     broken = []
     for game in games:
+        if game.get("export"):
+            # Its own player, in a folder beside play/
+            unpack_export(game, args.out.parent / game["id"], args.home)
+            source.append(f"{game['id']} {game['repo']}@{game['ref']} (its own player)")
+            continue
         if game.get("path") is not None:
             # In the Flint checkout: packed where it is, at Flint's commit
             src = local_folder(args.flint_src, game)
@@ -262,10 +318,15 @@ def main():
             "Move the game's ref to a commit synced with this Flint, or hold the [flint] ref back."
         )
 
+    # What play/ holds: every game but those with a player of their own
+    shared = [g["id"] for g in games if not g.get("export")]
+    if not shared:
+        print(f"{args.out.parent}: {len(games)} game{'s' if len(games) != 1 else ''}, none on the shared player")
+        return
     listing = json.loads((args.out / "games.json").read_text(encoding="utf-8"))
     listed = [g["id"] for g in listing["games"]]
-    if listed != [g["id"] for g in games]:
-        sys.exit(f"games.json lists {listed}, not games.toml's {[g['id'] for g in games]}")
+    if listed != shared:
+        sys.exit(f"games.json lists {listed}, not games.toml's {shared}")
     if listing.get("home") != args.home:
         sys.exit(f"games.json's home is {listing.get('home')!r}, not {args.home!r}: is the flint CLI older than Flint#1813?")
     (args.out / "built-from.txt").write_text("\n".join(source) + "\n", encoding="utf-8")

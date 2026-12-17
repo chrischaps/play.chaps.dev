@@ -29,8 +29,10 @@ export interface Game {
   sound: boolean;
   /** Where it comes from, for the footer's credit: "chrischaps/Float" */
   from: string;
-  /** play/?game=<id> */
+  /** play/?game=<id>, or <id>/ for a game with a player of its own */
   href: string;
+  /** Has a player of its own (games.toml's `export`), in <id>/ */
+  own: boolean;
 }
 
 export interface Site {
@@ -44,32 +46,39 @@ export interface Site {
 const ROOT = process.cwd();
 const WORDS = ['title', 'line', 'controls', 'touch', 'orientation', 'page', 'film'] as const;
 
-function media(value: unknown, built: boolean): string | undefined {
+function read(file: string): { games: any[] } | null {
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+}
+
+/** `folder` is the player's: `play`, or the game's own */
+function media(value: unknown, built: boolean, folder: string): string | undefined {
   if (typeof value !== 'string' || !value) return undefined;
   if (/^https?:\/\//.test(value)) return value;
   // A path: games.json's is from the player's folder; games.toml's is in
   // the game's repo, which only the build copies out.
-  return built ? `play/${value}` : undefined;
+  return built ? `${folder}/${value}` : undefined;
 }
 
 export function loadSite(): Site {
   const toml = parse(fs.readFileSync(path.join(ROOT, 'games.toml'), 'utf8')) as any;
-  const listingPath = path.join(ROOT, 'public', 'play', 'games.json');
-  const listing = fs.existsSync(listingPath)
-    ? (JSON.parse(fs.readFileSync(listingPath, 'utf8')) as { games: any[] })
-    : null;
+  const shared = read(path.join(ROOT, 'public', 'play', 'games.json'));
   const builtFrom = path.join(ROOT, 'public', 'play', 'built-from.txt');
   const flintLine = fs.existsSync(builtFrom)
     ? fs.readFileSync(builtFrom, 'utf8').split('\n').find((l) => l.startsWith('flint '))
     : undefined;
   const flint = (flintLine?.slice(6).trim() || String(toml.flint?.ref ?? '')).slice(0, 40);
 
-  const built = listing !== null;
+  const listed = (toml.game ?? []) as any[];
+  const listingOf = (g: any) => (g.export ? read(path.join(ROOT, 'public', g.id, 'games.json')) : shared);
+  const built = listed.some((g) => listingOf(g) !== null);
   const games: Game[] = [];
-  for (const g of (toml.game ?? []) as any[]) {
+  for (const g of listed) {
+    const own = typeof g.export === 'string';
+    const folder = own ? g.id : 'play';
+    const listing = listingOf(g);
     const entry = listing?.games.find((e) => e.id === g.id);
     // A build of some games (build.py --only) shows only those.
-    if (listing && !entry) continue;
+    if (built && !entry) continue;
     const source = entry ?? g;
     const words: Record<string, string | undefined> = {};
     for (const key of WORDS) {
@@ -86,13 +95,14 @@ export function loadSite(): Site {
       orientation: words.orientation,
       page: words.page,
       film: words.film,
-      video: media(source.video ?? g.video, built),
-      poster: media(source.poster ?? g.poster, built),
+      video: media(source.video ?? g.video, built, folder),
+      poster: media(source.poster ?? g.poster, built, folder),
       kind: g.kind === 'demo' ? 'demo' : 'game',
       featured: g.featured === true,
       sound: !/^\s*silent\b/i.test(controls),
       from: g.repo ?? 'chrischaps/Flint',
-      href: `play/?game=${encodeURIComponent(g.id)}`,
+      href: own ? `${g.id}/` : `play/?game=${encodeURIComponent(g.id)}`,
+      own,
     });
   }
   return { games, flint, built };
