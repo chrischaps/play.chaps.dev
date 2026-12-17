@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { loadSite } from '../lib/games';
 
 interface Props {
   title: string;
@@ -10,6 +11,8 @@ interface Props {
 
 const { title, description, image } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+// The games with a player, and so a folder, of their own
+const own = loadSite().games.filter((g) => g.own).map((g) => g.id);
 ---
 
 <!doctype html>
@@ -17,11 +20,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
   <head>
     <!-- The old addresses (Flint#103: /?game=float, and chaps.dev's
          /?game=float&embed=1 iframes) were the player's. It lives in play/
-         now (Flint#1813), so any of them goes on there before this page draws. -->
-    <script is:inline>
+         now (Flint#1813), so any of them goes on there before this page draws:
+         a game with a player of its own (SkiMountain), to its own folder. -->
+    <script is:inline define:vars={{ own }}>
       (() => {
         const q = location.search;
-        if (/[?&](game|bundle|scene|embed)=/.test(q)) location.replace(`play/${q}${location.hash}`);
+        const game = new URLSearchParams(q).get('game');
+        const folder = own.includes(game) ? game : 'play';
+        if (/[?&](game|bundle|scene|embed)=/.test(q)) location.replace(`${folder}/${q}${location.hash}`);
         if (matchMedia('(pointer: coarse)').matches) document.documentElement.dataset.touch = '';
         if (!('gpu' in navigator)) document.documentElement.dataset.nogpu = '';
       })();
