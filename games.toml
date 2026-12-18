@@ -163,18 +163,18 @@ poster = "web/afterglow-poster.jpg"
 [[game]]
 id = "skimountain"
 title = "SkiMountain"
-line = "Drop off a col above the trees and ski two kilometres down, any way you can find. The snow keeps your line."
+line = "Steamboat's real mountain, its trails and its lifts, and any way down you can find. The snow keeps your line."
 controls = "sound on · A D lean the body, the arrows step the legs · or a pad · B puts the tuning panel away · Esc to pause"
-touch = "sound on · left thumb leans the body, the right twists the legs"
+touch = "sound on · left thumb leans the body, the right twists the legs · tap a thumb to push with its pole"
 # Its own player and its own folder (skimountain/): the ski model is a Rust
 # package of the game's, and its repo is private, so it comes exported.
-# main at #198 (the settings page), the run first and the two mountains
-# after it, as late parts. There is no relay in a browser yet, so it plays
+# SkiMountain#206 (a phone's menus and poles): the title over Steamboat first,
+# then the run and Mount Washington, as late parts. There is no relay in a browser yet, so it plays
 # alone. Steamboat's trails are OpenStreetMap's (ODbL), credited on its map.
 repo = "chrischaps/SkiMountain"
-ref = "b3c8c5cb21bc4f3f1721564e5aada24da7a53e9f"
-export = "https://github.com/chrischaps/play.chaps.dev/releases/download/skimountain-b3c8c5cb2/skimountain-web.tar.gz"
-sha256 = "7fa2c3494e40f3bbbdaedcc3c6330d862d7bbcb91ccc3629fac3171a865113ad"
+ref = "0b8528ca8a1750a0c13c2c9df7bcae8d6b97c06e"
+export = "https://github.com/chrischaps/play.chaps.dev/releases/download/skimountain-0b8528ca8/skimountain-web.tar.gz"
+sha256 = "f3bddeae23328f9b3c77dd620f0a46d189f0157854159f8fcf1e9b07f25bc19b"
 
 [[game]]
 id = "sunprint"
