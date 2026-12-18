@@ -168,13 +168,13 @@ controls = "sound on · A D lean the body, the arrows step the legs · or a pad 
 touch = "sound on · left thumb leans the body, the right twists the legs · tap a thumb to push with its pole"
 # Its own player and its own folder (skimountain/): the ski model is a Rust
 # package of the game's, and its repo is private, so it comes exported.
-# SkiMountain#206 (a phone's menus and poles): the title over Steamboat first,
+# SkiMountain#206 (a phone's menus, poles, sound and Tilt): the title over Steamboat first,
 # then the run and Mount Washington, as late parts. There is no relay in a browser yet, so it plays
 # alone. Steamboat's trails are OpenStreetMap's (ODbL), credited on its map.
 repo = "chrischaps/SkiMountain"
-ref = "0b8528ca8a1750a0c13c2c9df7bcae8d6b97c06e"
-export = "https://github.com/chrischaps/play.chaps.dev/releases/download/skimountain-0b8528ca8/skimountain-web.tar.gz"
-sha256 = "f3bddeae23328f9b3c77dd620f0a46d189f0157854159f8fcf1e9b07f25bc19b"
+ref = "80ed93d2dfe392e10ec5d63d90cea5d5a8f7b8d1"
+export = "https://github.com/chrischaps/play.chaps.dev/releases/download/skimountain-80ed93d2d/skimountain-web.tar.gz"
+sha256 = "ec59a65065d264dcb8369ff094e455f3b2bab68627a099a9e97aca79faa515a9"
 
 [[game]]
 id = "sunprint"
