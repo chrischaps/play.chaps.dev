@@ -28,7 +28,7 @@ The shared player in `play/` is Flint's, with Flint's packages. A game with Rust
 ```bash
 # In the game, from a clean checkout of the commit that `ref` will name
 flint build --web                         # its own web player: <target>/web-player-<key>/
-flint export web . --scene scenes/run.scene.toml --name skimountain --player <that folder> \
+flint export web . --name skimountain --player <that folder> \
   --home ../ --meta poster=<a picture in the game> --out dist/web --clean
 tar -C dist/web -czf skimountain-web.tar.gz .
 sha256sum skimountain-web.tar.gz
